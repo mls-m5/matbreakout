@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+project(matbreakout CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(WEB_SHELL_FILE "" CACHE FILEPATH "Optional Emscripten shell file")
+
+if(EMSCRIPTEN)
+    set(CMAKE_EXECUTABLE_SUFFIX .html)
+endif()
+
+file(GLOB MATBREAKOUT_SOURCES CONFIGURE_DEPENDS src/*.cpp)
+add_executable(matbreakout ${MATBREAKOUT_SOURCES})
+target_include_directories(matbreakout PRIVATE src lib/sdlpp/include lib/matmath/include)
+
+if(EMSCRIPTEN)
+    target_compile_options(matbreakout PRIVATE -sUSE_SDL=2)
+    target_link_options(matbreakout PRIVATE -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1)
+    if(WEB_SHELL_FILE)
+        target_link_options(matbreakout PRIVATE --shell-file ${WEB_SHELL_FILE})
+    endif()
+else()
+    find_package(SDL2 REQUIRED)
+    if(TARGET SDL2::SDL2)
+        target_link_libraries(matbreakout PRIVATE SDL2::SDL2)
+    else()
+        target_include_directories(matbreakout PRIVATE ${SDL2_INCLUDE_DIRS})
+        target_link_libraries(matbreakout PRIVATE ${SDL2_LIBRARIES})
+    endif()
+endif()

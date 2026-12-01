@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
     renderer.drawBlendMode(SDL_BLENDMODE_BLEND);
 
     while (running) {
-        while (auto event = sdl::pollEvents()) {
+        while (auto event = sdl::pollEvent()) {
             world.controls.handleEvent(*event);
 
             if (event->type == SDL_QUIT) {
